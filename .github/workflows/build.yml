@@ -1,0 +1,35 @@
+name: Build Windows EXE (No Python Required)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow numpy opencv-python psutil wmi
+
+      - name: Build single EXE with all dependencies
+        run: |
+          pyinstaller --onefile --windowed --name "SWILL_CHEAT" --hidden-import numpy --hidden-import cv2 --hidden-import PIL soft.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWILL_CHEAT
+          path: dist/SWILL_CHEAT.exe
+          compression-level: 0 # Опционально: отключаем сжатие для скорости
